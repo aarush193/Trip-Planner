@@ -79,18 +79,16 @@ function getApiKey(): string {
 
 export async function POST(request: Request) {
   try {
-    const rawEnvKey = process.env.GEMINI_API_KEY;
     const apiKey = getApiKey();
+    const rawEnvKey = process.env.GEMINI_API_KEY || apiKey;
 
-    const keyPrefix = rawEnvKey
-      ? rawEnvKey.startsWith("AIza")
-        ? "Real Google Key (AIza...)"
-        : rawEnvKey.startsWith("your")
-        ? "Placeholder string (your...)"
+    const keyPrefix = apiKey
+      ? apiKey.startsWith("AIza") || apiKey.startsWith("AQ")
+        ? `Valid Key (${apiKey.slice(0, 8)}...)`
         : "Custom key string"
       : "Missing / undefined";
 
-    console.log("[DEBUG API KEY] Status:", keyPrefix, "| Length:", rawEnvKey ? rawEnvKey.length : 0);
+    console.log("[DEBUG API KEY] Status:", keyPrefix, "| Length:", apiKey.length);
 
     if (!apiKey) {
       return NextResponse.json(
