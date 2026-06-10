@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { TripProvider } from "@/context/TripContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const outfit = Outfit({
+const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
-  title: "TripPlanner | Camera Roll Screenshot to Day-by-Day Itinerary Engine",
-  description: "Upload travel screenshots from your camera roll and generate custom day-by-day travel itineraries.",
+  title: "TripPlanner | AI Screenshot-to-Itinerary Engine",
+  description:
+    "Turn saved travel screenshots and trip ideas into map-optimized, day-by-day itineraries in seconds.",
 };
 
 export default function RootLayout({
@@ -30,9 +31,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${outfit.variable} h-full antialiased scroll-smooth`}
+      className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#faf7f2] text-stone-900 selection:bg-teal-500/20 selection:text-teal-900">
+      <body className="min-h-full flex flex-col font-sans bg-white text-[#0F172A] selection:bg-[#E6EFF4] selection:text-[#0F172A]">
         <TripProvider>
           <Navbar />
           <div className="flex-1">{children}</div>
