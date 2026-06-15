@@ -3,56 +3,59 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Sparkles, Menu, X, MapPin } from "lucide-react";
+import { Globe, User, Menu, X, LogOut } from "lucide-react";
 import { useTripContext } from "@/context/TripContext";
 
 export function Navbar() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { activeTrip, trips, user, userProfile, handleSignOut } = useTripContext();
+  const { trips, user, userProfile, handleSignOut } = useTripContext();
 
-  const displayName = userProfile?.display_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Voyageur";
+  const displayName =
+    userProfile?.display_name ||
+    user?.user_metadata?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Account";
 
   const navLinks = [
     { href: "/", label: "Home" },
-    { href: "/planner", label: "Trip Planner" },
-    { href: "/trips", label: `My Trips (${trips.length})` },
+    { href: "/planner", label: "Planner" },
+    { href: "/trips", label: `My Trips${trips.length > 0 ? ` (${trips.length})` : ""}` },
     { href: "/destinations", label: "Destinations" },
-    { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#073B3A] text-[#F5EFE5] border-b border-emerald-800/60 shadow-md transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#FF2D78] via-[#FF6B5B] to-[#19D3C5] text-white flex items-center justify-center shadow-md transform transition-transform group-hover:scale-105 glow-pink-shadow">
-            <Compass className="w-5.5 h-5.5 text-white" />
-          </div>
-          <div>
-            <h1 className="font-display font-extrabold text-xl tracking-tight text-white leading-none">
-              Trip<span className="text-[#FF2D78]">Planner</span>
-            </h1>
-            <p className="text-[11px] text-emerald-200/90 font-semibold tracking-wide flex items-center gap-1.5 mt-1">
-              <Sparkles className="w-3 h-3 text-[#19D3C5]" />
-              Screenshot-to-Itinerary Studio
-            </p>
-          </div>
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand Mark */}
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <svg
+            viewBox="0 0 32 32"
+            fill="none"
+            className="w-7 h-7 text-[#0F172A] transition-transform duration-200 group-hover:scale-105"
+            aria-hidden="true"
+          >
+            <circle cx="16" cy="11" r="6" stroke="currentColor" strokeWidth="2.2" />
+            <circle cx="11.5" cy="19.5" r="6" stroke="currentColor" strokeWidth="2.2" />
+            <circle cx="20.5" cy="19.5" r="6" stroke="currentColor" strokeWidth="2.2" />
+          </svg>
+          <span className="font-display font-bold text-lg tracking-tight text-[#0F172A]">
+            TripPlanner
+          </span>
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1.5 bg-[#052e2c] p-1.5 rounded-2xl border border-emerald-700/50">
+        {/* Desktop Center Links */}
+        <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 ${
+                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-[#FF2D78] text-white shadow-md glow-pink-shadow"
-                    : "text-emerald-100/90 hover:text-white hover:bg-white/10"
+                    ? "bg-[#F4F7F9] text-[#0F172A] font-semibold"
+                    : "text-slate-600 hover:text-[#0F172A] hover:bg-slate-50"
                 }`}
               >
                 {link.label}
@@ -61,53 +64,65 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right User Profile / Auth & Planner CTA */}
-        <div className="hidden sm:flex items-center gap-3">
+        {/* Right Icon Controls */}
+        <div className="hidden sm:flex items-center gap-2">
+          <Link
+            href="/destinations"
+            aria-label="Explore destinations"
+            title="Explore destinations"
+            className="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-[#F4F7F9] text-slate-700 flex items-center justify-center transition-colors"
+          >
+            <Globe className="w-4 h-4" />
+          </Link>
+
           {user ? (
-            <div className="flex items-center gap-2 bg-[#052e2c] border border-emerald-700/60 p-1 pl-3 rounded-2xl">
-              <span className="text-xs font-black text-white flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#19D3C5]" />
+            <div className="flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full border border-slate-200 bg-white">
+              <span className="text-xs font-semibold text-[#0F172A] max-w-[110px] truncate">
                 {displayName}
               </span>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-rose-900 text-xs font-black text-emerald-100 hover:text-white transition-colors border border-emerald-700/50"
+                title="Sign out"
+                aria-label="Sign out"
+                className="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors"
               >
-                Sign Out
+                <LogOut className="w-3.5 h-3.5" />
               </button>
             </div>
           ) : (
             <Link
               href="/login"
-              className="px-4 py-2 rounded-2xl text-xs font-extrabold bg-[#052e2c] border border-emerald-700/50 text-white hover:border-[#19D3C5] transition-colors"
+              aria-label="Sign in"
+              title="Sign in"
+              className="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-[#F4F7F9] text-slate-700 flex items-center justify-center transition-colors"
             >
-              Sign In
+              <User className="w-4 h-4" />
             </Link>
           )}
 
           <Link
             href="/planner"
-            className="px-4.5 py-2 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-[#FF2D78] to-[#FF6B5B] text-white shadow-md glow-pink-shadow transition-all duration-200 flex items-center gap-1.5 active:scale-95 hover:opacity-95"
+            className="ml-1 px-4 py-2 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold transition-colors shadow-xs"
           >
-            <Sparkles className="w-3.5 h-3.5 text-white" />
-            <span>Open Planner</span>
+            Open Planner
           </Link>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
+        {/* Mobile Hamburger */}
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden p-2 rounded-xl text-emerald-100 hover:bg-white/10 transition-colors"
+          aria-label="Toggle menu"
+          className="md:hidden w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 transition-colors"
         >
-          {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {isMobileMenuOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-emerald-800/60 bg-[#073B3A] px-4 py-4 space-y-2 animate-fade-in shadow-xl">
+        <div className="md:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-1.5 animate-fade-in">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -115,40 +130,47 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`block px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all ${
+                className={`block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-[#FF2D78] text-white"
-                    : "text-emerald-100 hover:bg-white/10"
+                    ? "bg-[#F4F7F9] text-[#0F172A] font-semibold"
+                    : "text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 {link.label}
               </Link>
             );
           })}
-          <div className="pt-3 border-t border-emerald-800/60 flex items-center justify-between gap-2">
+          <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between gap-3">
             {user ? (
               <>
-                <span className="text-xs font-bold text-emerald-100">👤 {displayName}</span>
+                <span className="text-xs font-semibold text-slate-700 truncate">{displayName}</span>
                 <button
                   type="button"
                   onClick={() => {
                     handleSignOut();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-rose-900 text-xs font-black text-white"
+                  className="px-3.5 py-1.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-800"
                 >
-                  Sign Out
+                  Sign out
                 </button>
               </>
             ) : (
               <Link
                 href="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-[#052e2c] border border-emerald-700 text-center text-xs font-extrabold text-white"
+                className="flex-1 py-2.5 rounded-full border border-slate-200 text-center text-xs font-semibold text-[#0F172A]"
               >
-                Sign In
+                Sign in
               </Link>
             )}
+            <Link
+              href="/planner"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex-1 py-2.5 rounded-full bg-[#3B6E8C] text-center text-xs font-semibold text-white"
+            >
+              Open Planner
+            </Link>
           </div>
         </div>
       )}
