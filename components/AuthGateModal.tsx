@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Compass, Sparkles, X, Cloud, Bookmark, ArrowRight, ShieldCheck } from "lucide-react";
+import { X, Cloud, Bookmark, ShieldCheck } from "lucide-react";
 
 interface AuthGateModalProps {
   isOpen: boolean;
@@ -15,78 +15,67 @@ export function AuthGateModal({
   isOpen,
   onClose,
   reason = "save_trip",
-  tripDestination = "Paris, France",
+  tripDestination = "your trip",
 }: AuthGateModalProps) {
   if (!isOpen) return null;
 
   const isSaveReason = reason === "save_trip";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#073B3A]/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#FAF6EE] rounded-[2.5rem] border-2 border-[#E8DFC8] shadow-2xl p-8 sm:p-10 space-y-6 animate-in zoom-in-95 duration-200">
-        {/* CLOSE BUTTON */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in">
+      <div className="relative w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-floating p-7 sm:p-8 space-y-6">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-full text-[#073B3A]/60 hover:text-[#073B3A] hover:bg-[#E8DFC8]/50 transition-colors"
+          aria-label="Close modal"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        {/* HEADER ICON */}
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-3xl bg-[#073B3A] text-white flex items-center justify-center mx-auto shadow-lg glow-emerald">
-            {isSaveReason ? (
-              <Cloud className="w-8 h-8 text-[#19D3C5]" />
-            ) : (
-              <Bookmark className="w-8 h-8 text-[#FF2D78]" />
-            )}
+          <div className="w-12 h-12 rounded-2xl bg-[#E6EFF4] text-[#3B6E8C] flex items-center justify-center mx-auto">
+            {isSaveReason ? <Cloud className="w-6 h-6" /> : <Bookmark className="w-6 h-6" />}
           </div>
 
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-widest bg-[#19D3C5] text-[#073B3A] uppercase">
-              <Sparkles className="w-3 h-3 text-[#073B3A]" /> FREE VOYAGEUR ACCOUNT
-            </div>
-            <h2 className="font-display font-black text-2xl text-[#073B3A] tracking-tight pt-1">
-              {isSaveReason ? `Save your ${tripDestination} Trip` : "Access Your Saved Voyages"}
+          <div className="space-y-1.5">
+            <h2 className="font-display font-bold text-xl text-[#0F172A]">
+              {isSaveReason ? `Save ${tripDestination} to cloud` : "Access your saved trips"}
             </h2>
-            <p className="text-xs text-[#073B3A]/80 font-semibold leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">
               {isSaveReason
-                ? "Create a free account or log in to sync your custom itinerary to the cloud and access it from any device."
-                : "Sign in to view, edit, and manage all your saved cloud itineraries across devices."}
+                ? "Sign in or create a free account to sync your itinerary across devices."
+                : "Sign in to view, edit, and manage all your cloud-saved itineraries."}
             </p>
           </div>
         </div>
 
-        {/* BENEFIT HIGHLIGHTS */}
-        <div className="p-4 rounded-2xl bg-[#E8DFC8]/40 border border-[#E8DFC8] space-y-2 text-xs font-bold text-[#073B3A]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#FF2D78] shrink-0" />
-            <span>Automatic Cloud Backup & Itinerary Sync</span>
+        <div className="p-4 rounded-2xl bg-[#F4F7F9] border border-slate-200/70 space-y-2.5 text-xs text-slate-700 font-medium">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#3B6E8C] shrink-0" />
+            <span>Automatic cloud backup &amp; sync</span>
           </div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#19D3C5] shrink-0" />
-            <span>Edit schedules, days & slot places anytime</span>
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#3B6E8C] shrink-0" />
+            <span>Edit schedules, days &amp; time slots anytime</span>
           </div>
         </div>
 
-        {/* ACTION BUTTONS */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2.5">
           <Link
             href="/login"
             onClick={onClose}
-            className="w-full py-4 rounded-2xl bg-[#FF2D78] hover:bg-[#E02068] text-white font-black text-sm shadow-lg glow-pink-shadow flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="w-full py-3 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white font-semibold text-xs flex items-center justify-center transition-colors shadow-xs"
           >
-            <span>Sign In / Create Account</span>
-            <ArrowRight className="w-4 h-4" />
+            Sign in or create account
           </Link>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 rounded-2xl bg-white hover:bg-stone-50 border-2 border-[#073B3A]/30 text-[#073B3A] font-black text-xs transition-colors"
+            className="w-full py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-xs transition-colors"
           >
-            Continue Editing as Guest
+            Continue as guest
           </button>
         </div>
       </div>
