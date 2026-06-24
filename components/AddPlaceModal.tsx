@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { X, Plus } from "lucide-react";
 import { ExtractedPlace, PlaceCategory } from "@/lib/vision";
 
 interface AddPlaceModalProps {
@@ -47,7 +48,6 @@ export default function AddPlaceModal({
 
     onAddPlace(selectedDay, selectedSlot, newPlace);
 
-    // Reset form
     setTitle("");
     setLocationHint("");
     setNotes("");
@@ -55,70 +55,74 @@ export default function AddPlaceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-[#FAF6EE] rounded-3xl border border-[#E8DFC8] shadow-2xl p-6 md:p-8">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E8DFC8]/60 mb-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in">
+      <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-floating p-6 sm:p-8">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0F4C3A]/10 text-[#0F4C3A] flex items-center justify-center font-bold text-lg">
-              +
+            <div className="w-9 h-9 rounded-xl bg-[#E6EFF4] text-[#3B6E8C] flex items-center justify-center">
+              <Plus className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#111318] tracking-tight">Add Place to Itinerary</h3>
-              <p className="text-xs text-[#111318]/60 font-medium">Manually insert an attraction or activity</p>
+              <h3 className="font-display text-lg font-bold text-[#0F172A]">
+                Add place to itinerary
+              </h3>
+              <p className="text-xs text-slate-500">Insert a stop directly into a day slot</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#E8DFC8]/40 hover:bg-[#E8DFC8] text-[#111318]/70 flex items-center justify-center font-bold transition-all"
+            aria-label="Close modal"
+            className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
-              Place Name *
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Place name
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Belém Tower, Time Out Market..."
-              className="w-full px-4 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+              placeholder="e.g. Louvre Museum, Time Out Market"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as PlaceCategory)}
-                className="w-full px-3 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
               >
                 <option value="sightseeing">Sightseeing</option>
-                <option value="culture">Culture & Art</option>
-                <option value="food">Food & Dining</option>
-                <option value="activity">Activity & Nature</option>
+                <option value="culture">Culture &amp; Art</option>
+                <option value="food">Food &amp; Dining</option>
+                <option value="activity">Activity &amp; Nature</option>
                 <option value="shopping">Shopping</option>
                 <option value="stay">Hotel / Stay</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
-                Target Day
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Target day
               </label>
               <select
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(parseInt(e.target.value, 10))}
-                className="w-full px-3 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
               >
-                {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
+                {Array.from({ length: Math.max(1, totalDays) }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
                     Day {d}
                   </option>
@@ -129,60 +133,60 @@ export default function AddPlaceModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
-                Time Slot
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Time slot
               </label>
               <select
                 value={selectedSlot}
                 onChange={(e) => setSelectedSlot(e.target.value as "morning" | "afternoon" | "evening")}
-                className="w-full px-3 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
               >
-                <option value="morning">Morning 🌅</option>
-                <option value="afternoon">Afternoon ☀️</option>
-                <option value="evening">Evening 🌙</option>
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="evening">Evening</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
-                Location Hint
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Location hint
               </label>
               <input
                 type="text"
                 value={locationHint}
                 onChange={(e) => setLocationHint(e.target.value)}
                 placeholder="e.g. Lisbon, Portugal"
-                className="w-full px-4 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-[#111318]/70 tracking-wider mb-1">
-              Notes / Tip (Optional)
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Notes (optional)
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Book tickets in advance, Best sunset view"
-              className="w-full px-4 py-3 rounded-2xl border border-[#E8DFC8] bg-white text-[#111318] font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C3A] transition-all"
+              placeholder="e.g. Book tickets ahead, sunset viewpoint"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-[#0F172A] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] transition-colors"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8DFC8]/60 mt-6">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 mt-6">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-3 rounded-2xl bg-[#E8DFC8]/40 hover:bg-[#E8DFC8] text-[#111318] font-bold text-sm transition-all"
+              className="px-4 py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium text-xs transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-3 rounded-2xl bg-[#0F4C3A] hover:bg-[#0A3629] text-white font-bold text-sm shadow-md transition-all"
+              className="px-5 py-2.5 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white font-semibold text-xs shadow-xs transition-colors"
             >
-              Add to Itinerary
+              Add to itinerary
             </button>
           </div>
         </form>
