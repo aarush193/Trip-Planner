@@ -7,77 +7,23 @@ import {
   Calendar,
   Plus,
   Trash2,
-  ChevronRight,
   Luggage,
-  Sparkles,
   Search,
-  Compass,
-  CheckCircle2,
   Clock,
-  Layers,
   ChevronDown,
   ChevronUp,
-  Ticket,
-  SlidersHorizontal,
-  Bookmark,
-  Share2,
-  FileText,
   X,
-  Utensils,
-  Landmark,
-  Compass as ActivityIcon,
-  Hotel,
-  Palette,
-  ShoppingBag,
   Eye,
   Edit3,
   Printer,
+  Cloud,
+  Hotel,
+  Route,
 } from "lucide-react";
-import { useTripContext, TripContext } from "@/context/TripContext";
+import { useTripContext } from "@/context/TripContext";
 import { buildItinerary, TripSchedule } from "@/lib/itineraryEngine";
 import { PlaceCategory, ExtractedPlace } from "@/lib/vision";
-
-const CATEGORY_CONFIG: Record<
-  PlaceCategory,
-  { label: string; icon: React.ReactNode; badgeClass: string; cardBorderClass: string }
-> = {
-  sightseeing: {
-    label: "Sightseeing",
-    icon: <Landmark className="w-3.5 h-3.5 text-[#073B3A]" />,
-    badgeClass: "bg-[#19D3C5] text-[#073B3A] border-[#073B3A]/30 font-extrabold shadow-2xs",
-    cardBorderClass: "border-[#19D3C5]/50 hover:border-[#073B3A] bg-white",
-  },
-  food: {
-    label: "Food & Dining",
-    icon: <Utensils className="w-3.5 h-3.5 text-amber-900" />,
-    badgeClass: "bg-amber-300 text-amber-950 border-amber-500/50 font-extrabold shadow-2xs",
-    cardBorderClass: "border-amber-300 hover:border-amber-600 bg-white",
-  },
-  activity: {
-    label: "Activity",
-    icon: <ActivityIcon className="w-3.5 h-3.5 text-emerald-950" />,
-    badgeClass: "bg-emerald-300 text-emerald-950 border-emerald-500/50 font-extrabold shadow-2xs",
-    cardBorderClass: "border-emerald-300 hover:border-emerald-600 bg-white",
-  },
-  stay: {
-    label: "Stay & Hotels",
-    icon: <Hotel className="w-3.5 h-3.5 text-purple-950" />,
-    badgeClass: "bg-purple-300 text-purple-950 border-purple-500/50 font-extrabold shadow-2xs",
-    cardBorderClass: "border-purple-300 hover:border-purple-600 bg-white",
-  },
-  culture: {
-    label: "Culture & Art",
-    icon: <Palette className="w-3.5 h-3.5 text-indigo-950" />,
-    badgeClass: "bg-indigo-300 text-indigo-950 border-indigo-500/50 font-extrabold shadow-2xs",
-    cardBorderClass: "border-indigo-300 hover:border-indigo-600 bg-white",
-  },
-  shopping: {
-    label: "Shopping",
-    icon: <ShoppingBag className="w-3.5 h-3.5 text-rose-950" />,
-    badgeClass: "bg-rose-300 text-rose-950 border-rose-500/50 font-extrabold shadow-2xs",
-    cardBorderClass: "border-rose-300 hover:border-rose-600 bg-white",
-  },
-};
+import { CATEGORY_CONFIG } from "@/components/planner/categoryConfig";
 
 const DESTINATION_IMAGES: Record<string, string> = {
   paris: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80",
@@ -90,9 +36,9 @@ const DESTINATION_IMAGES: Record<string, string> = {
   barcelona: "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80",
 };
 
-const DEFAULT_COVER = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&q=80";
+const DEFAULT_COVER =
+  "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&q=80";
 
-// Memoized Place Card with in-place Edit & Delete
 const SavedPlaceCard = memo(function SavedPlaceCard({
   place,
   onEdit,
@@ -104,21 +50,18 @@ const SavedPlaceCard = memo(function SavedPlaceCard({
 }) {
   const catInfo = CATEGORY_CONFIG[place.category] || CATEGORY_CONFIG.sightseeing;
   return (
-    <div className={`p-4 rounded-2xl border-2 transition-all shadow-xs space-y-2.5 ${catInfo.cardBorderClass}`}>
+    <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-display font-black text-sm text-[#073B3A] leading-tight">
+        <span className="font-display font-semibold text-sm text-[#0F172A] leading-snug">
           {place.title}
         </span>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className={`px-2.5 py-0.5 rounded-full text-[10px] border ${catInfo.badgeClass}`}>
-            {catInfo.label}
-          </span>
+        <div className="flex items-center gap-1 shrink-0">
           {onEdit && (
             <button
               type="button"
               onClick={() => onEdit(place)}
-              className="p-1 rounded-lg text-stone-400 hover:text-[#073B3A] hover:bg-stone-100 transition-colors"
-              title="Edit place details"
+              aria-label="Edit place"
+              className="p-1 rounded-md text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" />
             </button>
@@ -127,8 +70,8 @@ const SavedPlaceCard = memo(function SavedPlaceCard({
             <button
               type="button"
               onClick={() => onDelete(place.id)}
-              className="p-1 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              title="Delete place from itinerary"
+              aria-label="Delete place"
+              className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -136,73 +79,64 @@ const SavedPlaceCard = memo(function SavedPlaceCard({
         </div>
       </div>
 
-      {place.notes && (
-        <p className="text-xs text-stone-600 font-medium leading-relaxed">
-          {place.notes}
-        </p>
-      )}
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${catInfo.badgeClass}`}
+      >
+        {catInfo.icon}
+        <span>{catInfo.label}</span>
+      </span>
 
-      <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-stone-500 pt-1 border-t border-stone-100">
-        {place.address || place.locationHint ? (
+      {place.notes && <p className="text-[11px] text-slate-600 leading-relaxed">{place.notes}</p>}
+
+      {(place.address || place.locationHint || place.estimatedCost) && (
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 pt-1.5 border-t border-slate-100">
           <span className="truncate flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-[#FF2D78] shrink-0" />
-            <span className="truncate">{place.address || place.locationHint}</span>
+            <MapPin className="w-3 h-3 text-[#3B6E8C] shrink-0" />
+            <span className="truncate">{place.address || place.locationHint || ""}</span>
           </span>
-        ) : (
-          <span />
-        )}
-
-        {place.estimatedCost && (
-          <span className="text-[#073B3A] font-black bg-stone-100 px-2 py-0.5 rounded shrink-0">
-            💰 {place.estimatedCost}
-          </span>
-        )}
-      </div>
+          {place.estimatedCost && (
+            <span className="font-semibold text-[#0F172A] shrink-0">{place.estimatedCost}</span>
+          )}
+        </div>
+      )}
     </div>
   );
 });
 
-// Memoized Slot Column
 const SavedSlotColumn = memo(function SavedSlotColumn({
   title,
-  icon,
+  timeWindow,
   places,
-  headerClass,
   onEdit,
   onDelete,
 }: {
   title: string;
-  icon: React.ReactNode;
+  timeWindow: string;
   places: ExtractedPlace[];
-  headerClass: string;
   onEdit?: (place: ExtractedPlace) => void;
   onDelete?: (placeId: string) => void;
 }) {
   return (
-    <div className="p-5 rounded-3xl bg-white border-2 border-[#e2d9cc] space-y-4 shadow-sm flex-1 flex flex-col justify-between">
-      <div className={`flex items-center justify-between font-display font-black text-xs pb-2 border-b-2 ${headerClass}`}>
-        <div className="flex items-center gap-2">
-          {icon}
-          <span>{title}</span>
+    <div className="p-4 rounded-2xl bg-white/90 border border-slate-200/80 space-y-3 flex-1 flex flex-col">
+      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div>
+          <h4 className="font-display font-semibold text-sm text-[#0F172A]">{title}</h4>
+          <p className="text-[11px] text-slate-400">{timeWindow}</p>
         </div>
-        <span className="bg-stone-100 text-stone-800 px-2 py-0.5 rounded text-[10px] font-black">
+        <span className="bg-[#F4F7F9] text-slate-700 px-2 py-0.5 rounded-full text-[11px] font-semibold">
           {places.length}
         </span>
       </div>
 
       {places.length === 0 ? (
-        <div className="py-8 text-center text-stone-400 text-xs italic font-medium">
-          No places scheduled for this slot
+        <div className="py-8 text-center text-slate-400 text-xs">
+          <Clock className="w-4 h-4 mx-auto mb-1 opacity-60" />
+          No places in this slot
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {places.map((p) => (
-            <SavedPlaceCard
-              key={p.id}
-              place={p}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
+            <SavedPlaceCard key={p.id} place={p} onEdit={onEdit} onDelete={onDelete} />
           ))}
         </div>
       )}
@@ -231,7 +165,6 @@ export default function MyTripsPage() {
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [modalActiveDay, setModalActiveDay] = useState<number>(1);
 
-  // In-place place editing state
   const [editingPlace, setEditingPlace] = useState<ExtractedPlace | null>(null);
   const [editTitle, setEditTitle] = useState<string>("");
   const [editCategory, setEditCategory] = useState<PlaceCategory>("sightseeing");
@@ -256,10 +189,8 @@ export default function MyTripsPage() {
 
   const handleDeleteTrip = async (tripId: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (window.confirm("Are you sure you want to permanently delete this voyage?")) {
-      if (selectedTripId === tripId) {
-        setSelectedTripId(null);
-      }
+    if (window.confirm("Delete this saved trip permanently?")) {
+      if (selectedTripId === tripId) setSelectedTripId(null);
       await deleteTrip(tripId);
     }
   };
@@ -285,20 +216,23 @@ export default function MyTripsPage() {
       address: editAddress.trim() || undefined,
       locationHint: editAddress.trim() || undefined,
     });
-
     setEditingPlace(null);
   };
 
   const handleDeletePlaceInModal = (placeId: string) => {
     if (!selectedTrip) return;
-    if (window.confirm("Are you sure you want to delete this place from this itinerary?")) {
+    if (window.confirm("Remove this place from the itinerary?")) {
       deletePlaceFromTrip(selectedTrip.id, placeId);
     }
   };
 
   const handleClearAllPlacesInModal = () => {
     if (!selectedTrip) return;
-    if (window.confirm(`Clear all places and schedules from "${selectedTrip.destination || "Saved Voyage"}"?`)) {
+    if (
+      window.confirm(
+        `Clear all places from "${selectedTrip.destination || "Saved Trip"}"?`
+      )
+    ) {
       clearPlacesFromTrip(selectedTrip.id);
     }
   };
@@ -320,13 +254,10 @@ export default function MyTripsPage() {
     });
   }, [trips, searchQuery, filterStatus]);
 
-  const totalPlacesCollected = useMemo(() => {
-    return trips.reduce((acc, t) => acc + t.extractedPlaces.length, 0);
-  }, [trips]);
-
-  const totalScreenshotsUploaded = useMemo(() => {
-    return trips.reduce((acc, t) => acc + t.screenshots.length, 0);
-  }, [trips]);
+  const totalPlacesCollected = useMemo(
+    () => trips.reduce((acc, t) => acc + t.extractedPlaces.length, 0),
+    [trips]
+  );
 
   const modalTripDaysCount = useMemo(() => {
     if (!selectedTrip) return 1;
@@ -334,9 +265,7 @@ export default function MyTripsPage() {
       const start = new Date(selectedTrip.startDate);
       const end = new Date(selectedTrip.endDate);
       const diff = end.getTime() - start.getTime();
-      if (diff >= 0) {
-        return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
-      }
+      if (diff >= 0) return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
     }
     if (selectedTrip.customSchedule && Object.keys(selectedTrip.customSchedule).length > 0) {
       return Object.keys(selectedTrip.customSchedule).length;
@@ -355,195 +284,124 @@ export default function MyTripsPage() {
       "normal",
       selectedTrip.destination
     );
-  }, [
-    selectedTrip?.id,
-    selectedTrip?.customSchedule,
-    selectedTrip?.extractedPlaces,
-    selectedTrip?.destination,
-    modalTripDaysCount,
-  ]);
+  }, [selectedTrip, modalTripDaysCount]);
 
   const currentDaySchedule = useMemo(() => {
-    return modalTripSchedule[modalActiveDay] || modalTripSchedule[1] || {
-      dayNumber: modalActiveDay,
-      morning: [],
-      afternoon: [],
-      evening: [],
-      accommodations: [],
-      totalDistanceKm: 0,
-      totalTravelMinutes: 0,
-    };
+    return (
+      modalTripSchedule[modalActiveDay] ||
+      modalTripSchedule[1] || {
+        dayNumber: modalActiveDay,
+        morning: [],
+        afternoon: [],
+        evening: [],
+        accommodations: [],
+        totalDistanceKm: 0,
+        totalTravelMinutes: 0,
+      }
+    );
   }, [modalTripSchedule, modalActiveDay]);
 
   return (
-    <div className="w-full min-h-screen bg-[#F7EDE8] text-[#111318]">
-      <main className="max-w-[1520px] w-full mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 2xl:px-20 py-8 space-y-10 contain-paint">
-        {/* EDITORIAL HERO BANNER - SUNSET PERSONALITY */}
-        <section className="bg-gradient-to-br from-[#FF6B5B] via-[#FF2D78] to-[#073B3A] text-white rounded-[2.5rem] p-8 sm:p-12 shadow-2xl relative overflow-hidden">
-          {/* Postcard Stamps Background Graphics */}
-          <div className="absolute right-6 top-6 opacity-15 pointer-events-none flex gap-4">
-            <Ticket className="w-48 h-48 text-[#FFE5D9] transform rotate-12" />
+    <main className="w-full min-h-screen bg-[#F4F7F9] text-[#0F172A] py-8 sm:py-10">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Header Summary */}
+        <section className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#0F172A]">
+              My Saved Trips
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500">
+              {trips.length} {trips.length === 1 ? "trip" : "trips"} saved ·{" "}
+              {totalPlacesCollected} total places collected
+            </p>
           </div>
 
-          <div className="relative z-10 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[10px] font-black tracking-widest text-[#073B3A] uppercase bg-[#FFE5D9] px-3.5 py-1 rounded-full shadow-xs">
-                    PERSONAL TRAVEL LOG · ISSUE N° 04
-                  </span>
-                  <span className="text-[10px] font-black tracking-widest text-white uppercase bg-[#19D3C5] px-3 py-1 rounded-full text-[#073B3A] shadow-xs">
-                    {trips.length} VOYAGES SAVED
-                  </span>
-                </div>
-
-                <h1 className="font-display font-black text-4xl sm:text-6xl text-white leading-tight">
-                  My Travel Journal <br />
-                  <span className="italic font-normal text-[#FFE5D9] opacity-95">
-                    & Boarding Pass Archive.
-                  </span>
-                </h1>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  handleCreateNewTrip();
-                  router.push("/planner");
-                }}
-                className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FFE5D9] text-[#073B3A] text-xs font-black shadow-xl transition-all flex items-center gap-2 active:scale-95 border-2 border-white"
-              >
-                <Plus className="w-4.5 h-4.5 text-[#FF2D78]" />
-                <span>Start New Voyage</span>
-              </button>
-            </div>
-
-            {/* Journal Dashboard Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-white/15 border border-white/25 shadow-xs">
-                <span className="text-[10px] font-black text-rose-100 uppercase tracking-wider block">
-                  Total Voyages
-                </span>
-                <p className="font-display font-black text-2xl text-white mt-0.5">{trips.length}</p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white/15 border border-white/25 shadow-xs">
-                <span className="text-[10px] font-black text-rose-100 uppercase tracking-wider block">
-                  Extracted Places
-                </span>
-                <p className="font-display font-black text-2xl text-[#19D3C5] mt-0.5">
-                  {totalPlacesCollected}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white/15 border border-white/25 shadow-xs">
-                <span className="text-[10px] font-black text-rose-100 uppercase tracking-wider block">
-                  Camera Roll Shots
-                </span>
-                <p className="font-display font-black text-2xl text-[#FFE5D9] mt-0.5">
-                  {totalScreenshotsUploaded}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white/15 border border-white/25 shadow-xs">
-                <span className="text-[10px] font-black text-rose-100 uppercase tracking-wider block">
-                  Active Destination
-                </span>
-                <p className="font-display font-black text-base text-white truncate mt-1">
-                  {trips.find((t) => t.id === activeTripId)?.destination || "None Selected"}
-                </p>
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              handleCreateNewTrip();
+              router.push("/planner");
+            }}
+            className="px-5 py-2.5 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Plan new trip</span>
+          </button>
         </section>
 
+        {/* Guest Sync Banner */}
         {!user && (
-          <section className="bg-[#FAF6EE] rounded-3xl border-2 border-[#E8DFC8] p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="font-display font-black text-lg text-[#073B3A] flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#FF2D78]" /> Currently Browsing in Guest Mode
-              </h3>
-              <p className="text-xs font-semibold text-[#073B3A]/80">
-                Trips are saved in your browser. Sign in to back up your itineraries and sync trips to the cloud across all your devices.
-              </p>
+          <section className="bg-[#E6EFF4] rounded-2xl border border-[#3B6E8C]/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <Cloud className="w-5 h-5 text-[#3B6E8C] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <h3 className="font-display font-semibold text-sm text-[#0F172A]">
+                  Browsing in guest mode
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Your trips are saved locally in this browser. Sign in to sync them to the cloud.
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => openAuthGate("my_trips")}
-              className="px-5 py-2.5 rounded-2xl bg-[#FF2D78] hover:bg-[#E02068] text-white font-black text-xs shadow-md transition-all shrink-0 active:scale-95"
+              className="px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
             >
-              Sign In to Sync Trips
+              Sign in to sync
             </button>
           </section>
         )}
 
-        {/* FILTER & SEARCH TOOLBAR */}
-        <section className="bg-white rounded-3xl border-2 border-[#FFE5D9] p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
-          <div className="relative flex-1 min-w-[240px] max-w-md">
+        {/* Filter Bar */}
+        <section className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search saved trips by city or destination..."
-              className="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-[#FFE5D9] bg-[#FDFBF7] text-[#073B3A] text-xs font-black placeholder-stone-400 focus:outline-none focus:border-[#FF2D78] focus:ring-2 focus:ring-[#FF2D78]/20 transition-all shadow-xs"
+              placeholder="Search trips by destination..."
+              className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 bg-[#F4F7F9] text-xs font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#3B6E8C]"
             />
-            <Search className="w-4.5 h-4.5 text-[#FF2D78] absolute left-3.5 top-3.5" />
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-black text-[#073B3A] uppercase tracking-wider mr-1">
-              Filter:
-            </span>
-            <button
-              type="button"
-              onClick={() => setFilterStatus("all")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                filterStatus === "all"
-                  ? "bg-[#FF2D78] text-white shadow-md"
-                  : "bg-[#FFE5D9]/60 text-[#073B3A] hover:bg-[#FFE5D9]"
-              }`}
-            >
-              All Voyages ({trips.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterStatus("ready")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                filterStatus === "ready"
-                  ? "bg-[#073B3A] text-white shadow-md"
-                  : "bg-[#FFE5D9]/60 text-[#073B3A] hover:bg-[#FFE5D9]"
-              }`}
-            >
-              Itinerary Ready ({trips.filter((t) => t.isItineraryGenerated).length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFilterStatus("draft")}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                filterStatus === "draft"
-                  ? "bg-amber-500 text-white shadow-md"
-                  : "bg-[#FFE5D9]/60 text-[#073B3A] hover:bg-[#FFE5D9]"
-              }`}
-            >
-              Drafts ({trips.filter((t) => !t.isItineraryGenerated).length})
-            </button>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(["all", "ready", "draft"] as const).map((status) => {
+              const label =
+                status === "all"
+                  ? `All (${trips.length})`
+                  : status === "ready"
+                  ? `Ready (${trips.filter((t) => t.isItineraryGenerated).length})`
+                  : `Drafts (${trips.filter((t) => !t.isItineraryGenerated).length})`;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setFilterStatus(status)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    filterStatus === status
+                      ? "bg-[#0F172A] text-white"
+                      : "bg-[#F4F7F9] text-slate-600 hover:text-[#0F172A]"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* SAVED TRIPS BOARDING PASS / POSTCARD CARDS GRID */}
+        {/* Trips Grid */}
         {trips.length === 0 ? (
-          <section className="py-16 text-center space-y-5 border-3 border-dashed border-[#073B3A]/20 rounded-[2.5rem] bg-[#FAF6EE] p-8 shadow-sm">
-            <div className="w-16 h-16 rounded-3xl bg-[#073B3A] text-white flex items-center justify-center mx-auto shadow-md">
-              <Luggage className="w-8 h-8 text-[#19D3C5]" />
+          <section className="py-16 text-center space-y-4 border border-dashed border-slate-300 rounded-3xl bg-white p-8">
+            <div className="w-12 h-12 rounded-2xl bg-[#E6EFF4] text-[#3B6E8C] flex items-center justify-center mx-auto">
+              <Luggage className="w-6 h-6" />
             </div>
-            <div className="space-y-2 max-w-md mx-auto">
-              <h3 className="font-display font-black text-2xl text-[#073B3A]">
-                Your Travel Journal is Empty
-              </h3>
-              <p className="text-xs text-[#073B3A]/80 font-semibold leading-relaxed">
-                You currently have 0 saved trips. Upload camera roll screenshots or select a city in the Planner to generate your first custom day-by-day itinerary.
+            <div className="space-y-1 max-w-md mx-auto">
+              <h3 className="font-display font-bold text-lg text-[#0F172A]">No trips saved yet</h3>
+              <p className="text-xs text-slate-500">
+                Upload travel screenshots or select a destination in the Planner to generate your first itinerary.
               </p>
             </div>
             <button
@@ -552,193 +410,147 @@ export default function MyTripsPage() {
                 handleCreateNewTrip();
                 router.push("/planner");
               }}
-              className="px-8 py-3.5 rounded-full bg-[#FF2D78] hover:bg-[#E02068] text-white text-xs font-black shadow-lg glow-pink-shadow transition-all inline-flex items-center gap-2 active:scale-95"
+              className="px-6 py-2.5 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Create Your First Trip</span>
+              <span>Create your first trip</span>
             </button>
           </section>
         ) : filteredTrips.length === 0 ? (
-          <section className="py-16 text-center space-y-4 border-3 border-dashed border-[#FF6B5B]/30 rounded-3xl bg-[#FFE5D9]/30 p-8">
-            <Luggage className="w-12 h-12 text-[#FF2D78] mx-auto" />
-            <div className="space-y-1">
-              <h3 className="font-display font-black text-xl text-[#073B3A]">
-                No Voyages Match Your Criteria
-              </h3>
-              <p className="text-xs text-[#073B3A] font-medium max-w-sm mx-auto">
-                Try adjusting your search terms or filter selection above.
-              </p>
-            </div>
+          <section className="py-12 text-center space-y-3 border border-slate-200 rounded-3xl bg-white p-8">
+            <p className="font-display font-semibold text-base text-[#0F172A]">
+              No matching trips found
+            </p>
             <button
               type="button"
               onClick={() => {
                 setSearchQuery("");
                 setFilterStatus("all");
               }}
-              className="px-5 py-2.5 rounded-full bg-[#073B3A] text-white text-xs font-black shadow-md hover:bg-[#FF2D78] transition-colors"
+              className="px-4 py-2 rounded-full bg-[#F4F7F9] text-xs font-semibold text-[#0F172A] hover:bg-slate-200 transition-colors"
             >
-              Reset Filters
+              Clear filters
             </button>
           </section>
         ) : (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTrips.map((trip) => {
               const isActive = trip.id === activeTripId;
               const isExpanded = expandedTripId === trip.id;
               const placeCount = trip.extractedPlaces.length;
-              const screenshotCount = trip.screenshots.length;
               const isReady = trip.isItineraryGenerated;
 
               const destKey = trip.destination.toLowerCase().trim();
-              const coverImage = DESTINATION_IMAGES[destKey] || DEFAULT_COVER;
+              const matchedKey = Object.keys(DESTINATION_IMAGES).find((k) =>
+                destKey.includes(k)
+              );
+              const coverImage = matchedKey ? DESTINATION_IMAGES[matchedKey] : DEFAULT_COVER;
 
               return (
                 <div
                   key={trip.id}
                   onClick={() => handleOpenTripModal(trip.id)}
-                  className={`group bg-white rounded-3xl border-2 overflow-hidden cursor-pointer transition-all duration-200 shadow-md hover:shadow-xl flex flex-col justify-between relative ${
+                  className={`group bg-white rounded-3xl border overflow-hidden cursor-pointer transition-all shadow-card hover:shadow-floating flex flex-col justify-between ${
                     isActive
-                      ? "border-[#FF2D78] ring-4 ring-[#FF2D78]/30 glow-pink-shadow"
-                      : "border-[#FFE5D9] hover:border-[#073B3A]"
+                      ? "border-[#3B6E8C] ring-2 ring-[#3B6E8C]/20"
+                      : "border-slate-200/80"
                   }`}
                 >
-                  {/* Boarding Pass Cover Header */}
-                  <div className="h-44 w-full relative overflow-hidden bg-stone-900">
+                  <div className="h-44 w-full relative overflow-hidden bg-slate-200">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={coverImage}
-                      alt={trip.destination}
+                      alt={trip.destination || "Trip"}
                       loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 opacity-90"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#073B3A] via-[#073B3A]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
 
-                    {/* Status Badges */}
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-full text-[10px] font-black bg-[#073B3A] text-white border border-white/40 shadow-xs">
-                        PASSPORT N° {trip.id.slice(-6).toUpperCase()}
+                    <div className="absolute top-3.5 right-3.5">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md ${
+                          isActive
+                            ? "bg-[#3B6E8C] text-white"
+                            : isReady
+                            ? "bg-white/90 text-[#0F172A]"
+                            : "bg-amber-100/95 text-amber-900"
+                        }`}
+                      >
+                        {isActive ? "Active" : isReady ? "Ready" : "Draft"}
                       </span>
-
-                      {isActive ? (
-                        <span className="px-3 py-1 rounded-full text-[10px] font-black bg-[#FF2D78] text-white shadow-md border border-white">
-                          ACTIVE VOYAGE
-                        </span>
-                      ) : isReady ? (
-                        <span className="px-3 py-1 rounded-full text-[10px] font-black bg-[#19D3C5] text-[#073B3A] shadow-md border border-white">
-                          ITINERARY READY
-                        </span>
-                      ) : (
-                        <span className="px-3 py-1 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-md border border-white">
-                          DRAFT
-                        </span>
-                      )}
                     </div>
 
-                    <div className="absolute bottom-3 left-4 right-4 text-white space-y-1">
-                      <p className="font-display font-black text-2xl leading-none flex items-center gap-1.5 truncate">
-                        <MapPin className="w-5 h-5 text-[#FF2D78] shrink-0" />
-                        <span className="truncate">{trip.destination.trim() || `Trip #${trip.id.slice(-4)}`}</span>
-                      </p>
-                      <p className="text-xs text-rose-100 font-bold flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#19D3C5]" />
+                    <div className="absolute bottom-3.5 left-4 right-4 text-white space-y-0.5">
+                      <h3 className="font-display font-bold text-xl leading-tight truncate">
+                        {trip.destination.trim() || `Trip #${trip.id.slice(-4)}`}
+                      </h3>
+                      <p className="text-[11px] text-white/80 flex items-center gap-1.5">
+                        <Calendar className="w-3 h-3" />
                         {trip.startDate && trip.endDate
                           ? `${trip.startDate} to ${trip.endDate}`
-                          : "Dates not set yet"}
+                          : "Dates not set"}
                       </p>
                     </div>
                   </div>
 
-                  {/* Card Body - Travel Postcard Stub */}
-                  <div className="p-5 space-y-4 bg-white flex-1 flex flex-col justify-between">
+                  <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="p-3 rounded-2xl bg-[#FDFBF7] border-2 border-[#FFE5D9] flex items-center justify-between">
-                          <div>
-                            <span className="text-[10px] text-stone-500 font-bold uppercase block">
-                              Places Saved
-                            </span>
-                            <span className="font-display font-black text-lg text-[#073B3A]">
-                              {placeCount}
-                            </span>
-                          </div>
-                          <Compass className="w-5 h-5 text-[#FF2D78]/60" />
-                        </div>
-
-                        <div className="p-3 rounded-2xl bg-[#FDFBF7] border-2 border-[#FFE5D9] flex items-center justify-between">
-                          <div>
-                            <span className="text-[10px] text-stone-500 font-bold uppercase block">
-                              Camera Roll
-                            </span>
-                            <span className="font-display font-black text-lg text-[#FF2D78]">
-                              {screenshotCount}
-                            </span>
-                          </div>
-                          <FileText className="w-5 h-5 text-[#19D3C5]" />
-                        </div>
+                      <div className="flex items-center justify-between text-xs text-slate-600 bg-[#F4F7F9] px-3.5 py-2.5 rounded-xl">
+                        <span>{placeCount} places saved</span>
+                        <span>{trip.screenshots.length} screenshots</span>
                       </div>
 
-                      {/* Expandable Preview Section */}
                       {isExpanded && (
-                        <div className="p-4 rounded-2xl bg-[#FDFBF7] border-2 border-[#FFE5D9] space-y-2 animate-fade-in text-xs">
-                          <span className="font-black text-[#073B3A] block uppercase text-[10px] tracking-wider">
-                            Saved Spots Overview:
-                          </span>
+                        <div className="p-3 rounded-xl border border-slate-100 bg-[#F4F7F9]/60 space-y-1.5 text-xs animate-fade-in">
                           {placeCount === 0 ? (
-                            <p className="text-stone-500 italic">No spots saved in this trip yet.</p>
+                            <p className="text-slate-400">No spots saved yet.</p>
                           ) : (
-                            <div className="space-y-1 max-h-32 overflow-y-auto">
-                              {trip.extractedPlaces.slice(0, 4).map((p) => (
-                                <div
-                                  key={p.id}
-                                  className="flex items-center justify-between text-stone-800 font-bold text-[11px]"
-                                >
-                                  <span className="truncate">&bull; {p.title}</span>
-                                  <span className="text-[9px] bg-stone-200 px-2 py-0.5 rounded uppercase shrink-0">
-                                    {p.category}
-                                  </span>
-                                </div>
-                              ))}
-                              {placeCount > 4 && (
-                                <p className="text-[10px] text-[#FF2D78] font-black pt-1">
-                                  + {placeCount - 4} more spots saved...
-                                </p>
-                              )}
-                            </div>
+                            trip.extractedPlaces.slice(0, 4).map((p) => (
+                              <div
+                                key={p.id}
+                                className="flex items-center justify-between text-slate-700"
+                              >
+                                <span className="truncate font-medium">{p.title}</span>
+                                <span className="text-[10px] text-slate-400 ml-2 shrink-0">
+                                  {p.category}
+                                </span>
+                              </div>
+                            ))
                           )}
                         </div>
                       )}
                     </div>
 
-                    {/* Card Bottom Controls */}
-                    <div className="pt-3 border-t-2 border-dashed border-[#FFE5D9] flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           setExpandedTripId(isExpanded ? null : trip.id);
                         }}
-                        className="text-[11px] font-black text-[#073B3A] hover:text-[#FF2D78] flex items-center gap-1 transition-colors"
+                        className="text-xs font-medium text-slate-500 hover:text-[#0F172A] flex items-center gap-1"
                       >
                         {isExpanded ? (
                           <>
-                            <span>Hide Details</span> <ChevronUp className="w-3.5 h-3.5" />
+                            <span>Less</span>
+                            <ChevronUp className="w-3.5 h-3.5" />
                           </>
                         ) : (
                           <>
-                            <span>Preview</span> <ChevronDown className="w-3.5 h-3.5" />
+                            <span>Preview</span>
+                            <ChevronDown className="w-3.5 h-3.5" />
                           </>
                         )}
                       </button>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={(e) => handleDeleteTrip(trip.id, e)}
-                          className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                          title="Delete trip permanently"
+                          aria-label="Delete trip"
+                          className="p-2 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
 
                         <button
@@ -747,10 +559,10 @@ export default function MyTripsPage() {
                             e.stopPropagation();
                             handleEditInStudio(trip.id);
                           }}
-                          className="p-2 rounded-xl text-[#073B3A] hover:text-[#FF2D78] hover:bg-[#FFE5D9]/50 transition-colors"
-                          title="Edit in Planner Studio"
+                          aria-label="Edit in Planner"
+                          className="p-2 rounded-full text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors"
                         >
-                          <Edit3 className="w-4 h-4" />
+                          <Edit3 className="w-3.5 h-3.5" />
                         </button>
 
                         <button
@@ -759,10 +571,10 @@ export default function MyTripsPage() {
                             e.stopPropagation();
                             handleOpenTripModal(trip.id);
                           }}
-                          className="px-4 py-2 rounded-xl bg-[#073B3A] hover:bg-[#FF2D78] text-white font-black text-xs transition-all flex items-center gap-1.5 shadow-md active:scale-95"
+                          className="px-3.5 py-1.5 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#19D3C5]" />
-                          <span>View Itinerary</span>
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
                         </button>
                       </div>
                     </div>
@@ -772,297 +584,251 @@ export default function MyTripsPage() {
             })}
           </section>
         )}
-      </main>
+      </div>
 
-      {/* FULL SAVED ITINERARY MODAL / VIEWER DIRECTLY ON MY TRIPS PAGE */}
+      {/* Saved Itinerary Viewer Modal */}
       {selectedTrip && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/50 backdrop-blur-xs overflow-y-auto"
+          onClick={() => setSelectedTripId(null)}
+        >
           <div
-            className="bg-[#F7EDE8] text-[#111318] rounded-[2.5rem] border-3 border-[#073B3A] max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col my-auto"
+            className="bg-white rounded-3xl border border-slate-200 max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-floating flex flex-col my-auto animate-fade-in"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="bg-[#073B3A] text-white p-6 sm:p-8 flex items-start justify-between gap-4 shrink-0 relative overflow-hidden">
-              <div className="space-y-2 z-10">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[10px] font-black tracking-widest text-[#073B3A] uppercase bg-[#19D3C5] px-3 py-1 rounded-full shadow-xs">
-                    SAVED ITINERARY DOSSIER
-                  </span>
-                  <span className="text-[10px] font-black tracking-widest text-white uppercase bg-[#FF2D78] px-3 py-1 rounded-full shadow-xs">
-                    PASSPORT N° {selectedTrip.id.slice(-6).toUpperCase()}
-                  </span>
-                </div>
-
-                <h2 className="font-display font-black text-2xl sm:text-4xl text-white flex items-center gap-2">
-                  <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-[#FF2D78] shrink-0" />
-                  <span>{selectedTrip.destination || "Saved Voyage"}</span>
+            <div className="p-6 sm:p-7 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0">
+              <div className="space-y-1">
+                <h2 className="font-display font-bold text-2xl text-[#0F172A]">
+                  {selectedTrip.destination || "Saved Trip"}
                 </h2>
-
-                <div className="flex items-center gap-4 flex-wrap text-xs text-emerald-200/90 font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#19D3C5]" />
-                    {selectedTrip.startDate && selectedTrip.endDate
-                      ? `${selectedTrip.startDate} to ${selectedTrip.endDate} (${modalTripDaysCount} Days)`
-                      : `${modalTripDaysCount} Days Scheduled`}
-                  </span>
-                  <span>&bull;</span>
-                  <span>{selectedTrip.extractedPlaces.length} Curated Places</span>
-                </div>
+                <p className="text-xs text-slate-500">
+                  {selectedTrip.startDate && selectedTrip.endDate
+                    ? `${selectedTrip.startDate} to ${selectedTrip.endDate} · `
+                    : ""}
+                  {modalTripDaysCount} {modalTripDaysCount === 1 ? "day" : "days"} ·{" "}
+                  {selectedTrip.extractedPlaces.length} places
+                </p>
               </div>
 
-              <div className="flex items-center gap-2 z-10 flex-wrap">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleClearAllPlacesInModal}
-                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white text-xs font-bold transition-all flex items-center gap-1.5"
-                  title="Clear all places for this trip"
+                  className="px-3 py-1.5 rounded-full border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-xs font-medium text-slate-600 transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear Places</span>
+                  Clear places
                 </button>
-
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
-                  title="Print Itinerary"
+                  aria-label="Print itinerary"
+                  className="w-8 h-8 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-600 flex items-center justify-center"
                 >
-                  <Printer className="w-4.5 h-4.5" />
+                  <Printer className="w-4 h-4" />
                 </button>
-
                 <button
                   type="button"
                   onClick={() => setSelectedTripId(null)}
-                  className="p-2.5 rounded-full bg-white/10 hover:bg-rose-600 text-white transition-all"
-                  title="Close Itinerary"
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
-              {/* Day Tabs */}
-              <div className="flex items-center gap-2.5 border-b-2 border-[#e2d9cc] pb-3 overflow-x-auto">
-                {Array.from({ length: Math.max(1, modalTripDaysCount) }, (_, i) => i + 1).map((dayNum) => (
-                  <button
-                    key={dayNum}
-                    type="button"
-                    onClick={() => setModalActiveDay(dayNum)}
-                    className={`px-5 py-2.5 rounded-2xl text-xs font-black transition-all duration-150 border-2 shrink-0 ${
-                      modalActiveDay === dayNum
-                        ? "bg-[#FF2D78] text-white border-[#FF2D78] shadow-md glow-pink-shadow"
-                        : "bg-white text-[#073B3A] border-[#e2d9cc] hover:bg-emerald-50"
-                    }`}
-                  >
-                    Day {dayNum} Schedule
-                  </button>
-                ))}
-              </div>
-
-              {/* Day Schedule Content */}
-              <div className="space-y-6">
-                {/* Day Metrics Header */}
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="font-display font-black text-xl text-[#073B3A]">
-                    Day {modalActiveDay} Timeline
-                  </h3>
-                  {typeof currentDaySchedule.totalDistanceKm === "number" && currentDaySchedule.totalDistanceKm > 0 && (
-                    <span className="text-xs font-black text-[#073B3A] bg-emerald-100 px-3.5 py-1.5 rounded-full border border-emerald-300 shadow-xs">
-                      🚗 ~{currentDaySchedule.totalDistanceKm} km ({currentDaySchedule.totalTravelMinutes} mins travel time)
-                    </span>
+            <div className="p-6 sm:p-7 space-y-5 overflow-y-auto flex-1 bg-[#F4F7F9]/60">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {Array.from({ length: Math.max(1, modalTripDaysCount) }, (_, i) => i + 1).map(
+                    (dayNum) => (
+                      <button
+                        key={dayNum}
+                        type="button"
+                        onClick={() => setModalActiveDay(dayNum)}
+                        className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 ${
+                          modalActiveDay === dayNum
+                            ? "bg-[#0F172A] text-white"
+                            : "bg-white text-slate-600 border border-slate-200 hover:text-[#0F172A]"
+                        }`}
+                      >
+                        Day {dayNum}
+                      </button>
+                    )
                   )}
                 </div>
 
-                {/* Accommodation Base */}
-                {currentDaySchedule.accommodations && currentDaySchedule.accommodations.length > 0 && (
-                  <div className="p-4 rounded-2xl bg-purple-100 border-2 border-purple-400 flex items-center justify-between gap-3 text-xs text-purple-950 shadow-xs">
-                    <div className="flex items-center gap-2 font-bold">
-                      <Hotel className="w-5 h-5 text-purple-900 shrink-0" />
-                      <span>
-                        Hotel / Base Anchor:{" "}
-                        <strong className="font-black text-stone-900">
-                          {currentDaySchedule.accommodations.map((acc) => acc.title).join(", ")}
-                        </strong>
-                      </span>
-                    </div>
-                    <span className="text-[10px] bg-purple-300 text-purple-950 px-2.5 py-1 rounded-md font-black shrink-0 border border-purple-500/40">
-                      HOTEL
+                {typeof currentDaySchedule.totalDistanceKm === "number" &&
+                  currentDaySchedule.totalDistanceKm > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-xs font-semibold text-[#0F172A] border border-slate-200">
+                      <Route className="w-3.5 h-3.5 text-[#3B6E8C]" />~
+                      {currentDaySchedule.totalDistanceKm} km (
+                      {currentDaySchedule.totalTravelMinutes} min transit)
+                    </span>
+                  )}
+              </div>
+
+              {currentDaySchedule.accommodations &&
+                currentDaySchedule.accommodations.length > 0 && (
+                  <div className="px-4 py-3 rounded-2xl bg-white border border-slate-200 flex items-center gap-2 text-xs text-[#0F172A]">
+                    <Hotel className="w-4 h-4 text-[#3B6E8C] shrink-0" />
+                    <span>
+                      Stay anchor:{" "}
+                      <strong>
+                        {currentDaySchedule.accommodations.map((a) => a.title).join(", ")}
+                      </strong>
                     </span>
                   </div>
                 )}
 
-                {/* Slots Grid with direct in-place editing & deletion */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <SavedSlotColumn
-                    title="Morning (9:00 AM - 12:00 PM)"
-                    icon={<Clock className="w-4 h-4 text-amber-800" />}
-                    places={currentDaySchedule.morning}
-                    headerClass="text-amber-950 border-amber-300"
-                    onEdit={handleStartEditPlace}
-                    onDelete={handleDeletePlaceInModal}
-                  />
-                  <SavedSlotColumn
-                    title="Afternoon (1:00 PM - 5:00 PM)"
-                    icon={<Clock className="w-4 h-4 text-emerald-800" />}
-                    places={currentDaySchedule.afternoon}
-                    headerClass="text-emerald-950 border-emerald-300"
-                    onEdit={handleStartEditPlace}
-                    onDelete={handleDeletePlaceInModal}
-                  />
-                  <SavedSlotColumn
-                    title="Evening (6:00 PM - 10:00 PM)"
-                    icon={<Clock className="w-4 h-4 text-[#FF2D78]" />}
-                    places={currentDaySchedule.evening}
-                    headerClass="text-rose-950 border-rose-300"
-                    onEdit={handleStartEditPlace}
-                    onDelete={handleDeletePlaceInModal}
-                  />
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <SavedSlotColumn
+                  title="Morning"
+                  timeWindow="9:00 AM – 12:00 PM"
+                  places={currentDaySchedule.morning}
+                  onEdit={handleStartEditPlace}
+                  onDelete={handleDeletePlaceInModal}
+                />
+                <SavedSlotColumn
+                  title="Afternoon"
+                  timeWindow="1:00 PM – 5:00 PM"
+                  places={currentDaySchedule.afternoon}
+                  onEdit={handleStartEditPlace}
+                  onDelete={handleDeletePlaceInModal}
+                />
+                <SavedSlotColumn
+                  title="Evening"
+                  timeWindow="6:00 PM – 10:00 PM"
+                  places={currentDaySchedule.evening}
+                  onEdit={handleStartEditPlace}
+                  onDelete={handleDeletePlaceInModal}
+                />
               </div>
             </div>
 
-            {/* Modal Bottom Bar */}
-            <div className="p-5 sm:p-6 bg-white border-t-2 border-[#e2d9cc] flex items-center justify-between gap-4 shrink-0 flex-wrap">
+            <div className="p-5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
               <button
                 type="button"
-                onClick={() => setSelectedTripId(null)}
-                className="px-6 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-black text-xs transition-colors"
+                onClick={() => handleDeleteTrip(selectedTrip.id)}
+                className="px-4 py-2 rounded-full border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1.5"
               >
-                Close Itinerary
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete trip</span>
               </button>
 
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleDeleteTrip(selectedTrip.id)}
-                  className="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-black text-xs transition-colors flex items-center gap-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete Voyage</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleEditInStudio(selectedTrip.id)}
-                  className="px-6 py-2.5 rounded-xl bg-[#FF2D78] hover:bg-[#E02068] text-white font-black text-xs shadow-md glow-pink-shadow transition-all flex items-center gap-2 active:scale-95"
-                >
-                  <Edit3 className="w-4 h-4" />
-                  <span>Open in Planner Studio</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => handleEditInStudio(selectedTrip.id)}
+                className="px-5 py-2.5 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Open in Planner</span>
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* IN-PLACE PLACE EDIT MODAL DIRECTLY IN MY TRIPS */}
+      {/* Place Edit Modal */}
       {editingPlace && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80">
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+          onClick={() => setEditingPlace(null)}
+        >
           <div
-            className="bg-white rounded-3xl border-3 border-[#073B3A] max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl animate-fade-in"
+            className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-floating animate-fade-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-display font-black text-lg text-[#073B3A] flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-[#FF2D78]" />
-                <span>Edit Place Information</span>
-              </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-display font-bold text-base text-[#0F172A]">Edit place</h3>
               <button
                 type="button"
                 onClick={() => setEditingPlace(null)}
-                className="p-1 rounded-full text-stone-400 hover:text-stone-700"
+                className="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSavePlaceEdit} className="space-y-4 text-xs font-bold">
-              <div className="space-y-1">
-                <label className="text-stone-700">Place Title / Name *</label>
+            <form onSubmit={handleSavePlaceEdit} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Place title</label>
                 <input
                   type="text"
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-[#FF2D78] focus:outline-none"
-                  placeholder="e.g. Louvre Museum"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F4F7F9] focus:bg-white focus:outline-none focus:border-[#3B6E8C]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-stone-700">Category</label>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Category</label>
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value as PlaceCategory)}
-                    className="w-full px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-[#FF2D78] focus:outline-none bg-white text-stone-800"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-[#F4F7F9] focus:bg-white focus:outline-none focus:border-[#3B6E8C]"
                   >
                     <option value="sightseeing">Sightseeing</option>
-                    <option value="food">Food & Dining</option>
+                    <option value="food">Food &amp; Dining</option>
                     <option value="activity">Activity</option>
-                    <option value="culture">Culture & Art</option>
+                    <option value="culture">Culture &amp; Art</option>
                     <option value="shopping">Shopping</option>
-                    <option value="stay">Stay & Hotels</option>
+                    <option value="stay">Stay &amp; Hotels</option>
                   </select>
                 </div>
-
-                <div className="space-y-1">
-                  <label className="text-stone-700">Estimated Cost</label>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Estimated cost</label>
                   <input
                     type="text"
                     value={editCost}
                     onChange={(e) => setEditCost(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-[#FF2D78] focus:outline-none"
-                    placeholder="e.g. €17 / Free"
+                    placeholder="e.g. Free"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F4F7F9] focus:bg-white focus:outline-none focus:border-[#3B6E8C]"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-stone-700">Location / Address</label>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Address</label>
                 <input
                   type="text"
                   value={editAddress}
                   onChange={(e) => setEditAddress(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-[#FF2D78] focus:outline-none"
-                  placeholder="e.g. Rue de Rivoli, Paris"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F4F7F9] focus:bg-white focus:outline-none focus:border-[#3B6E8C]"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-stone-700">Editorial Notes & Tips</label>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Notes</label>
                 <textarea
                   rows={3}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-stone-200 focus:border-[#FF2D78] focus:outline-none resize-none"
-                  placeholder="Add custom notes, opening hours, booking reminders..."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F4F7F9] focus:bg-white focus:outline-none focus:border-[#3B6E8C] resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setEditingPlace(null)}
-                  className="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs"
+                  className="px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#073B3A] hover:bg-[#FF2D78] text-white font-black text-xs shadow-md transition-colors"
+                  className="px-5 py-2 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white font-semibold"
                 >
-                  Save Changes
+                  Save changes
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
-
-
