@@ -1,23 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
-import { Send, CheckCircle2, MessageSquare, Sparkles, HelpCircle, Mail, User, LifeBuoy } from "lucide-react";
+import { Send, CheckCircle2 } from "lucide-react";
 
 const QUICK_TEMPLATES = [
   {
-    label: "💡 Feature Suggestion",
+    label: "Feature suggestion",
     category: "feature",
-    text: "Hi TripPlanner team, I love the screenshot parsing engine! It would be fantastic if we could export generated itineraries to Google Maps or PDF.",
+    text: "I would love to export generated itineraries to Google Maps or PDF.",
   },
   {
-    label: "🔍 Screenshot Issue",
+    label: "Screenshot parsing feedback",
     category: "bug",
-    text: "Hello, I uploaded a travel reel screenshot and wanted to share feedback regarding landmark detection accuracy for my destination.",
-  },
-  {
-    label: "🤝 Partnership Inquiry",
-    category: "feedback",
-    text: "Hi team, I represent a travel publication and would love to discuss integrating TripPlanner's itinerary engine with our content.",
+    text: "Sharing feedback on landmark recognition accuracy for a recent upload.",
   },
 ];
 
@@ -28,7 +23,7 @@ export default function ContactPage() {
   const [category, setCategory] = useState("feedback");
   const [message, setMessage] = useState("");
 
-  const applyTemplate = (tmpl: typeof QUICK_TEMPLATES[0]) => {
+  const applyTemplate = (tmpl: (typeof QUICK_TEMPLATES)[0]) => {
     setCategory(tmpl.category);
     setMessage(tmpl.text);
   };
@@ -40,55 +35,40 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5EFE5] text-[#111318]">
-      <main className="max-w-[1050px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-12 space-y-10 contain-paint">
-        {/* PAGE HEADER */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10px] font-black tracking-widest bg-[#073B3A] text-white uppercase shadow-xs">
-            <Sparkles className="w-3 h-3 text-[#19D3C5]" /> CONCIERGE & SUPPORT
-          </div>
-          <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-[#073B3A] tracking-tight">
-            Connect with the TripPlanner Team
+    <main className="w-full min-h-screen bg-[#F4F7F9] text-[#0F172A] py-12">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-8">
+        <div className="text-center space-y-2">
+          <h1 className="font-display font-bold text-3xl text-[#0F172A]">
+            Contact &amp; Feedback
           </h1>
-          <p className="text-sm sm:text-base text-[#073B3A]/80 font-medium max-w-xl mx-auto leading-relaxed">
-            Have questions about screenshot Vision AI parsing, feature requests, or custom itinerary logic? We are here to help.
+          <p className="text-xs sm:text-sm text-slate-500">
+            Questions about screenshot extraction or itinerary suggestions? Send us a note.
           </p>
         </div>
 
-        {/* QUICK SUGGESTION TEMPLATE CHIPS */}
-        <div className="bg-[#FAF6EE] rounded-3xl border-2 border-[#E8DFC8] p-6 shadow-sm space-y-3">
-          <p className="text-xs font-black uppercase text-[#073B3A] tracking-wider flex items-center gap-1.5">
-            <HelpCircle className="w-4 h-4 text-[#FF2D78]" /> Quick Message Templates (Click to fill):
-          </p>
-          <div className="flex flex-wrap gap-2.5">
-            {QUICK_TEMPLATES.map((tmpl, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => applyTemplate(tmpl)}
-                className="px-4 py-2 rounded-2xl bg-white hover:bg-[#073B3A] hover:text-white border-2 border-[#E8DFC8] text-[#073B3A] text-xs font-extrabold transition-all shadow-2xs active:scale-95"
-              >
-                {tmpl.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {QUICK_TEMPLATES.map((tmpl, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => applyTemplate(tmpl)}
+              className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#3B6E8C] text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+            >
+              {tmpl.label}
+            </button>
+          ))}
         </div>
 
-        {/* FORM CONTAINER */}
-        <div className="bg-white rounded-[2.5rem] border-2 border-[#E8DFC8] p-8 sm:p-12 shadow-2xl space-y-6">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card">
           {submitted ? (
-            <div className="py-16 text-center space-y-4 animate-fade-in">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto shadow-md">
-                <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+            <div className="py-12 text-center space-y-3 animate-fade-in">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
               </div>
-              <div className="space-y-1">
-                <h3 className="font-display font-black text-2xl text-[#073B3A]">
-                  Message Successfully Dispatched
-                </h3>
-                <p className="text-xs text-[#073B3A]/80 max-w-md mx-auto font-medium leading-relaxed">
-                  Thank you for reaching out, {name || "Voyageur"}. Our team has received your message regarding {category} and will follow up with you at {email}.
-                </p>
-              </div>
+              <h2 className="font-display font-bold text-xl text-[#0F172A]">Message received</h2>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                Thanks, {name}. We logged your {category} note for {email}.
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -98,90 +78,82 @@ export default function ContactPage() {
                   setCategory("feedback");
                   setMessage("");
                 }}
-                className="mt-4 px-6 py-3 rounded-2xl bg-[#073B3A] hover:bg-[#FF2D78] text-white font-extrabold text-xs shadow-md transition-colors"
+                className="px-5 py-2 rounded-full bg-[#3B6E8C] text-white text-xs font-semibold"
               >
-                Send Another Message
+                Send another message
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-black uppercase tracking-wider text-[#073B3A]">
-                    Full Name *
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Name
                   </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-[#073B3A]/40 absolute left-4 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Alex Rivera"
-                      className="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-[#E8DFC8] bg-white text-xs font-bold text-[#073B3A] focus:outline-none focus:border-[#073B3A] transition-all shadow-xs"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Rivera"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C]"
+                  />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-black uppercase tracking-wider text-[#073B3A]">
-                    Email Address *
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Email
                   </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-[#073B3A]/40 absolute left-4 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="alex.rivera@voyageur.com"
-                      className="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-[#E8DFC8] bg-white text-xs font-bold text-[#073B3A] focus:outline-none focus:border-[#073B3A] transition-all shadow-xs"
-                    />
-                  </div>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="alex@example.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C]"
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-black uppercase tracking-wider text-[#073B3A]">
-                  Topic / Area of Inquiry *
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Topic
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl border-2 border-[#E8DFC8] bg-white text-xs font-bold text-[#073B3A] focus:outline-none focus:border-[#073B3A] transition-all shadow-xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C]"
                 >
-                  <option value="feedback">General Feedback & Experience</option>
-                  <option value="feature">Feature Request or Export Integration</option>
-                  <option value="bug">Report Landmark Parsing Issue</option>
-                  <option value="partnership">Partnership & Media Inquiry</option>
+                  <option value="feedback">General feedback</option>
+                  <option value="feature">Feature request</option>
+                  <option value="bug">Parsing issue</option>
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-black uppercase tracking-wider text-[#073B3A]">
-                  Your Detailed Message *
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Message
                 </label>
                 <textarea
+                  rows={4}
                   required
-                  rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe your suggestion, technical question, or feedback in detail..."
-                  className="w-full p-4 rounded-2xl border-2 border-[#E8DFC8] bg-white text-xs font-medium text-[#073B3A] focus:outline-none focus:border-[#073B3A] transition-all shadow-xs leading-relaxed"
+                  placeholder="Write your message..."
+                  className="w-full p-3.5 rounded-xl border border-slate-200 bg-[#F4F7F9] text-sm focus:outline-none focus:bg-white focus:border-[#3B6E8C] resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-4 rounded-2xl bg-[#FF2D78] hover:bg-[#E02068] text-white font-black text-xs shadow-lg glow-pink-shadow transition-all flex items-center justify-center gap-2 active:scale-95 mt-4"
+                className="w-full py-3 rounded-full bg-[#3B6E8C] hover:bg-[#2E5A75] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Send className="w-4 h-4 text-white" />
-                <span>Submit Inquiry to Concierge</span>
+                <Send className="w-3.5 h-3.5" />
+                <span>Send message</span>
               </button>
             </form>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
