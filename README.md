@@ -12,29 +12,29 @@
 - **✏️ Interactive Dynamic Itinerary Editor**: Reorder places (`▲`/`▼`), move spots across days/time slots, adjust total trip duration (+/- Days), and add custom places manually.
 - **👤 Guest-First & Supabase Auth**: Guests can build and edit itineraries locally. Authentication (Email + Password) with Supabase enables cloud persistence across devices.
 - **⚡ Automatic Database Profile Triggers**: Instant 1-to-1 `public.profiles` row creation upon user sign-up via PostgreSQL database triggers.
-- **🎨 Editorial Emerald & Warm Cream Design System**: Built with modern typography (Outfit + Plus Jakarta Sans), dark green accents (`#073B3A`), vibrant pink highlights (`#FF2D78`), and glassmorphism cards.
+- **🎨 Coastal Minimalist Design System**: Built with `Plus Jakarta Sans` and `Inter` typography, clean white/mist surfaces (`#FFFFFF`, `#F4F7F9`), deep slate ink (`#0F172A`), and ocean-slate accents (`#3B6E8C`).
 
 ---
 
 ## 🗺️ Application Routes
 
-- `/` — **Homepage**: Editorial showcase, vision features, and curated destinations.
-- `/planner` — **Trip Planner Studio**: Interactive camera-roll upload, text planning, dynamic place editor, and distance-optimized day schedules.
-- `/trips` — **My Saved Trips**: Saved passport archive, guest mode indicator, and trip management.
-- `/destinations` — **Destinations**: Explore global travel destinations with pre-filtered itinerary templates.
-- `/about` — **About**: The story behind TripPlanner, problem statement, and engine architecture.
-- `/contact` — **Contact & Feedback**: Interactive contact form and feedback submission.
+- `/` — **Homepage**: Full-bleed hero launcher, curated trip collections, interactive Itinerary AI preview, trending destinations, and FAQ.
+- `/planner` — **Trip Planner Studio**: Modular destination setup, screenshot upload / AI prompt / manual place entry, extracted places archive, and day-by-day schedule editor.
+- `/trips` — **My Saved Trips**: Saved trip cards, guest mode sync prompt, and printable itinerary viewer modal.
+- `/destinations` — **Destinations**: Curated travel destinations with instant planner initialization.
+- `/about` — **About**: Overview of the Gemini Vision, Nominatim, and spatial clustering architecture.
+- `/contact` — **Contact & Feedback**: Quick-template feedback form.
 - `/login` — **Authentication**: Email + Password sign-in and account registration.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Next.js 15 (App Router, Turbopack, React 19)
-- **Styling**: Tailwind CSS, Lucide React Icons
+- **Framework**: Next.js 16 (App Router, Turbopack, React 19)
+- **Styling**: Tailwind CSS v4, Lucide React Icons
 - **Database & Auth**: Supabase (PostgreSQL, Row Level Security, Database Triggers)
 - **AI & Geocoding**: Google Gemini Vision API, Nominatim OpenStreetMap API
-- **Testing**: Node / `tsx` test suite (36 offline engine tests)
+- **Testing**: Node / `tsx` test suite (40 offline engine tests)
 
 ---
 
@@ -200,13 +200,13 @@ CREATE TRIGGER on_auth_user_created
 
 ## 🧪 Testing
 
-Run the automated test suite containing 36 offline unit & engine tests:
+Run the automated test suite containing 40 offline unit & engine tests:
 
 ```bash
 npx tsx lib/engine.test.ts
 ```
 
-All 36 test suites verify scheduling algorithms, Haversine clustering, boundary filtering, slot balancing, UUID normalization, and Supabase persistence lifecycle offline.
+All 40 test suites verify scheduling algorithms, Haversine clustering, boundary filtering, slot balancing, UUID normalization, and Supabase persistence lifecycle offline.
 
 ---
 
